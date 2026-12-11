@@ -107,7 +107,7 @@ if len(VIDEO_BY_NAME) != len(VIDEOS):
 DOWNSCALE = float(config.get("downscale_factor", 1.0))
 assert DOWNSCALE > 0.0, "downscale_factor must be > 0.0"
 assert DOWNSCALE <= 1.0, "downscale_factor must be <= 1.0"
-SCALED_VIDEO = OUT_DIR / "{video}" / "{video}.ds.mp4"
+SCALED_VIDEO = OUT_DIR / "{video}" / "{video}.downscaled.mp4"
 DLC_CSV_DOWNSCALED = OUT_DIR / "{video}" / "{video}.downscaled.csv"  # temp
 DLC_CSV_RESCALED   = OUT_DIR / "{video}" / "{video}.csv"             # final
 
@@ -128,6 +128,32 @@ rule update_config:
         """
         python "{params.script}" \
             --config-path "{input.config}"
+        """
+
+rule clean_video:
+    """Clean the input video with ffmpeg to ensure compatibility with DLC"""
+    input:
+        video=lambda wildcards: VIDEO_BY_NAME[wildcards.video]
+    output:
+        video=OUT_DIR / "{video}" / "{video}.cleaned.mkv"
+    conda: ENV_DIR / "ffmpeg.yaml"
+    shell:
+        r"""
+        ffmpeg -y \
+            -loglevel warning \
+            -stats \
+            -threads 0 \
+            -hwaccel none \
+            -fflags +discardcorrupt \
+            -err_detect ignore_err \
+            -i "{input.video}" \
+            -fps_mode passthrough \
+            -c:v libx264 \
+            -preset veryfast \
+            -crf 20 \
+            -pix_fmt yuv420p \
+            -an \
+            "{output.video}"
         """
 
 if MODEL_ZOO_SETUP:
@@ -158,7 +184,7 @@ if MODEL_ZOO_SETUP:
 rule downscale_video:
     """Downscale the input video with ffmpeg for faster DLC inference"""
     input:
-        video=lambda wildcards: VIDEO_BY_NAME[wildcards.video]
+        video=rules.clean_video.output.video
     output:
         video=temp(SCALED_VIDEO)
     params:
@@ -174,9 +200,9 @@ rule downscale_video:
         fi
 
         ffmpeg -y \
-            -vsync 0 \
             -i "{input.video}" \
             -vf "scale=iw*$factor:-2" \
+            -fps_mode passthrough \
             -c:v libx264 \
             -crf 23 \
             -preset veryfast \
@@ -241,7 +267,7 @@ rule crop_and_split:
     """Crop and split the video into segments based on detected ear positions"""
     input:
         csv   = rules.upscale_dlc_csv.output.csv_full,   # use rescaled CSV
-        video = lambda wildcards: VIDEO_BY_NAME[wildcards.video],  # original video for cropping
+        video = rules.clean_video.output.video,  # use cleaned video for cropping
     output:
         out_dir = directory(OUT_DIR / "{video}" / "segments"),
     params:
@@ -275,7 +301,7 @@ rule create_segment_grid:
         grid = OUT_DIR / "{video}" / "segment_grid.mp4",
     params:
         cell="320x320",
-        fps=30,
+        fps=24,
         cols=0,   # 0 means auto
         script = SCRIPT_DIR / "create_segment_grid.py",
     shell:

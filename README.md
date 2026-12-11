@@ -95,7 +95,8 @@ roithepig run --help
 
 Given an input `/videos/pig.mp4`, the pipeline writes to `output/pig/`:
 
-- `pig.ds.mp4` — downscaled video used for DLC (may be a symlink/copy if factor=1.0)
+- `pig.cleaned.mkv` — ffmpeg-cleaned copy of the input used for DLC and cropping
+- `pig.downscaled.mp4` — downscaled video used for DLC (may be a symlink/copy if factor=1.0)
 - `pig.csv` — DeepLabCut keypoints rescaled to original resolution
 - `segments/` — cropped (or debug-annotated) segment clips and `segments.tsv`
 - `segment_grid.mp4` — tiled grid preview of all segments
