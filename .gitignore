@@ -3,3 +3,8 @@ src/roithepig/.conda
 output
 .DS_Store
 config.updated.yaml
+
+# SuperAnimal checkpoints/configs are generated on first use
+src/roithepig/workflow/models/superanimal_quadruped/dlc-models-pytorch/
+src/roithepig/workflow/models/superanimal_quadruped/training-datasets/
+*.pyc
