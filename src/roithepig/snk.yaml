@@ -2,16 +2,18 @@ cli:
   model:
     type: str
     required: true
+    help: DeepLabCut model to use. `side`/`top` are bundled pig models; `superanimal_quadruped` is the DeepLabCut SuperAnimal-Quadruped model zoo model (weights downloaded on first run).
     choices:
       - side
       - top
+      - superanimal_quadruped
   bodypart:
     type: str
     required: true
-    help: Body part to focus on for cropping.
+    help: Body part to focus on for cropping. Defaults to "L ear base" for side/top and "nose" for superanimal_quadruped.
   video:
     type: path
-    help: Path to the video file to be processed.
+    help: Path to a video file or a directory containing videos to be processed.
     required: true
   threshold:
     type: float
@@ -51,5 +53,5 @@ cli:
     default: false
   output_dir:
     type: path
-    help: Directory to save the processed video.
+    help: Directory to save processed videos.
     default: "output"

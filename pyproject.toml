@@ -25,8 +25,9 @@ classifiers = [
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = [
-  "snk-cli",
-  "av>=12",
+  "snk-cli==0.8.1",
+  # snk-cli 0.8.1 passes `click_type` to typer.Option, which typer removed in 0.29.0
+  "typer<0.29",
   "deeplabcut>=3.0.0rc10"
 ]
 

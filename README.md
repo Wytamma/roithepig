@@ -39,20 +39,41 @@ pip install roithepig
 
 ## Quickstart
 
-Process a video and produce segments plus a segment grid:
+Process one video and produce segments plus a segment grid:
 
 ```console
-roithepig run --video /path/to/video.mp4
+roithepig run --model side --video /path/to/video.mp4
+```
+
+Or process every supported video in a directory:
+
+```console
+roithepig run --model side --video /path/to/videos
 ```
 
 Results are written to `output/<VIDEO_STEM>/`.
+
+### Models
+
+`--model` selects the DeepLabCut model:
+
+- `side` — bundled side-view pig model (body parts such as `L ear base`)
+- `top` — bundled top-view pig model (body parts such as `L ear base`)
+- `superanimal_quadruped` — DeepLabCut's [SuperAnimal-Quadruped](https://deeplabcut.github.io/DeepLabCut/docs/ModelZoo.html) model zoo model. Its checkpoints (~290 MB) are downloaded on the first run and are not tracked by git. Body parts use SuperAnimal names such as `nose`, `left_earbase`, `front_left_paw`, `tail_base`.
+
+To use SuperAnimal-Quadruped:
+
+```console
+roithepig run --model superanimal_quadruped --bodypart nose --video /path/to/video.mp4
+```
 
 ## CLI Options
 
 The command reads its interface from `snk.yaml`. Common options:
 
-- `--video PATH` (required): Input video file
-- `--bodypart TEXT` (default: "L ear base"): Body part to track/crop
+- `--model {side,top,superanimal_quadruped}` (required): Model to run
+- `--video PATH` (required): Input video file, or a directory containing videos
+- `--bodypart TEXT` (default: "L ear base" for `side`/`top`, "nose" for `superanimal_quadruped`): Body part to track/crop
 - `--threshold FLOAT` (default: 0.6): Minimum DLC likelihood to keep frames
 - `--downscale-factor FLOAT` (default: 1.0): Downscale before DLC for speed
 - `--min-frames INT` (default: 30): Minimum segment length (frames)
@@ -74,10 +95,13 @@ roithepig run --help
 
 Given an input `/videos/pig.mp4`, the pipeline writes to `output/pig/`:
 
-- `pig.ds.mp4` — downscaled video used for DLC (may be a symlink/copy if factor=1.0)
+- `pig.cleaned.mkv` — ffmpeg-cleaned copy of the input used for DLC and cropping
+- `pig.downscaled.mp4` — downscaled video used for DLC (may be a symlink/copy if factor=1.0)
 - `pig.csv` — DeepLabCut keypoints rescaled to original resolution
 - `segments/` — cropped (or debug-annotated) segment clips and `segments.tsv`
 - `segment_grid.mp4` — tiled grid preview of all segments
+
+Given an input directory, the pipeline creates one output directory per video stem. Supported video extensions are `.avi`, `.m4v`, `.mkv`, `.mov`, `.mp4`, `.mpeg`, `.mpg`, and `.wmv`.
 
 ## Examples
 
