@@ -115,7 +115,7 @@ DLC_CSV_RESCALED   = OUT_DIR / "{video}" / "{video}.csv"             # final
 rule all:
     """Run all steps in the workflow"""
     input:
-        OUT_DIR / "{video}" / "segment_grid.done"
+        expand(OUT_DIR / "{video}" / "segment_grid.mp4", video=VIDEO_NAMES)
 
 rule update_config:
     input:
@@ -308,7 +308,7 @@ rule create_segment_grid:
         fps=24,
         cols=0,   # 0 means auto
         script = SCRIPT_DIR / "create_segment_grid.py",
-        grid = OUT_DIR / VIDEO_NAME / "segment_grid.mp4",
+        grid = OUT_DIR / "{video}" / "segment_grid.mp4",
     shell:
         r"""
         python "{params.script}" \
